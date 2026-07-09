@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ISL Translator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <h2>Welcome, {{ username }}! | ISL to Text/Speech Translator</h2>
+            <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+        </header>
+
+        <div class="main-content">
+            <div class="video-section">
+                <h3>Live Web Cam Translation</h3>
+                <img src="{{ url_for('video_feed') }}" width="100%">
+                <div class="controls">
+                    <input type="text" id="signText" placeholder="Detected sign text will display or enter text manually">
+                    <button onclick="triggerSpeech()">🔊 Convert to Speech & Save</button>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h3>Translation & History Logs (SQL Data)</h3>
+                <ul>
+                    {% for row in history %}
+                    <li><strong>{{ row.timestamp }}</strong>: {{ row.detected_text }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function triggerSpeech() {
+            let textValue = document.getElementById('signText').value || "Hello World";
+            fetch('/speak', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: textValue })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    location.reload(); // Reload dashboard log view
+                }
+            });
+        }
+    </script>
+</body>
+</html>
